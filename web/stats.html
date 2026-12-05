@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="kaa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Mafiya — statistika</title>
+<style>
+:root{
+  color-scheme:light;
+  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --base:#c3c2b7;
+  --border:rgba(11,11,11,.10); --wash:rgba(11,11,11,.04);
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --on4:#0b0b0b;
+  --good:#006300; --bad:#d03b3b; --live:#0ca30c;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#898781; --grid:#2c2c2a; --base:#383835;
+    --border:rgba(255,255,255,.10); --wash:rgba(255,255,255,.05);
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --on4:#ffffff;
+    --good:#0ca30c; --bad:#e66767; --live:#0ca30c;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit}
+h1,h2,h3,p,figure{margin:0}
+[hidden]{display:none!important}
+
+/* kirish */
+#gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+#gate .box{max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px 24px;text-align:center}
+#gate .ico{font-size:34px;line-height:1}
+#gate h1{font-size:19px;margin:12px 0 8px}
+#gate p{color:var(--ink2);margin:6px 0}
+#gate code{background:var(--wash);padding:2px 6px;border-radius:5px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+
+/* tepa qator */
+.top{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:1px solid var(--border)}
+.top .in{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.top h1{font-size:16px;font-weight:650;white-space:nowrap}
+.upd{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--live);flex:none}
+.dot.off{background:var(--bad);animation:none}
+.dot{animation:pulse 2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(12,163,12,.55)}70%{box-shadow:0 0 0 7px rgba(12,163,12,0)}100%{box-shadow:0 0 0 0 rgba(12,163,12,0)}}
+.sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:6px 11px;cursor:pointer;color:var(--ink2);font-size:13px}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--page);font-weight:600}
+.out{border:1px solid var(--border);background:var(--surface);border-radius:9px;padding:6px 11px;cursor:pointer;font-size:13px;color:var(--ink2)}
+.seg button:focus-visible,.out:focus-visible,.tgl:focus-visible,.toc a:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px 56px}
+.toc{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;text-decoration:none;color:var(--ink2);border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:13px}
+#main.dim{opacity:.55;transition:opacity .15s}
+section{padding-top:26px;scroll-margin-top:60px}
+section>h2{font-size:17px;font-weight:650;margin-bottom:2px}
+section>.note{color:var(--muted);font-size:12.5px;margin-bottom:2px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));margin-top:12px;align-items:start}
+.grid.one{grid-template-columns:1fr}
+
+/* raqam plitkalari */
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));margin-top:12px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;min-width:0}
+.tile .tl{color:var(--ink2);font-size:12.5px}
+.tile .tv{font-size:26px;font-weight:650;line-height:1.15;margin-top:4px;overflow-wrap:anywhere}
+.tile .tv.sm{font-size:19px}
+.tile .td{color:var(--muted);font-size:12px;margin-top:4px}
+.tile.chg{animation:chg 1.4s ease-out}
+@keyframes chg{0%{background:color-mix(in srgb,var(--s1) 26%,var(--surface))}100%{background:var(--surface)}}
+@media (prefers-reduced-motion:reduce){.dot,.tile.chg{animation:none}}
+.up{color:var(--good);font-weight:600}
+.down{color:var(--bad);font-weight:600}
+
+/* kartalar */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 14px 12px;min-width:0}
+.chd{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.chd .t{flex:1;min-width:0}
+.chd h3{font-size:14px;font-weight:650}
+.chd .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.tgl{flex:none;border:1px solid var(--border);background:none;border-radius:8px;padding:3px 9px;font-size:12px;color:var(--ink2);cursor:pointer}
+.cbody{min-width:0}
+.empty{color:var(--muted);font-size:13px;padding:14px 0}
+
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px;color:var(--ink2);font-size:12.5px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:block;flex:none}
+.legend i.ln{width:14px;height:0;border-top:2px solid}
+.legend i.bx{width:10px;height:10px;border-radius:2px}
+
+svg{display:block;max-width:100%}
+svg text{font:11px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+svg text.val{fill:var(--ink);font-weight:600}
+svg .grid{stroke:var(--grid);stroke-width:1}
+svg .base{stroke:var(--base);stroke-width:1}
+svg .bar{fill:var(--s1)}
+svg .bar.on{filter:brightness(1.18)}
+svg .hit{fill:transparent;outline:none}
+svg .line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+svg .area{opacity:.10}
+svg .enddot{stroke:var(--surface);stroke-width:2}
+svg .cross{stroke:var(--base);stroke-width:1}
+
+/* gorizontal ustunlar */
+.hrow{display:grid;grid-template-columns:minmax(96px,36%) 1fr auto;align-items:center;gap:10px;padding:5px 0;border-radius:6px;outline:none}
+.hrow:hover,.hrow:focus-visible{background:var(--wash)}
+.hrow .lab{color:var(--ink2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .trk{height:12px;border-left:1px solid var(--base);min-width:0}
+.hrow .fill{height:12px;background:var(--s1);border-radius:0 4px 4px 0;min-width:0}
+.hrow .val{font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;text-align:right}
+.hrow .val small{color:var(--muted);font-size:12px}
+
+/* ulushli qatorlar */
+.srow{display:grid;grid-template-columns:52px 1fr 64px;align-items:center;gap:10px;padding:5px 0}
+.srow .lab{color:var(--ink2);font-size:13px;white-space:nowrap}
+.srow .cnt{color:var(--muted);font-size:12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sbar{display:flex;gap:2px;height:22px;min-width:0}
+.seg2{height:22px;min-width:0;display:flex;align-items:center;padding-left:6px;font-size:11.5px;font-weight:600;color:#fff;outline:none;white-space:nowrap;overflow:visible}
+.seg2:last-child{border-radius:0 4px 4px 0}
+.seg2:hover,.seg2:focus-visible{filter:brightness(1.15)}
+.shead{display:grid;grid-template-columns:52px 1fr 64px;gap:10px;color:var(--muted);font-size:11.5px;padding-bottom:2px}
+
+/* jadvallar */
+.tw{overflow-x:auto}
+tr.base td{color:var(--ink2)}
+.srct th,.srct td{padding:7px 5px;vertical-align:top}
+.srct td:first-child,.srct th:first-child{white-space:normal;overflow-wrap:anywhere;min-width:84px;padding-left:0}
+.srct small{display:block;color:var(--muted);font-size:11px;line-height:1.3}
+tr.sep td{border-top:2px solid var(--base)}
+.lk input{width:100%;max-width:340px;box-sizing:border-box;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--page);color:var(--ink);font:inherit;font-size:16px}
+.lk input:focus-visible{outline:2px solid var(--s1);outline-offset:1px}
+.lkr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--grid)}
+.lkr:first-child{margin-top:12px}
+.lkl{grid-column:1/-1;font-size:12px;color:var(--ink2)}
+.lkr code{font-size:13px;overflow-wrap:anywhere;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+td .mini{display:inline-block;height:8px;background:var(--s1);border-radius:0 3px 3px 0;vertical-align:middle;margin-right:8px}
+td.wrapc{white-space:normal;overflow-wrap:anywhere}
+.log{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink2);max-height:340px;overflow:auto}
+.log div{padding:3px 0;border-bottom:1px solid var(--grid);overflow-wrap:anywhere}
+.log b{color:var(--ink);font-weight:600}
+
+/* hozir: kim onlayn, rayon stollari */
+.nm{color:var(--muted);font-size:12px;white-space:normal;overflow-wrap:anywhere;max-width:280px}
+.dboard{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+.dcell{border:1px solid var(--border);border-radius:10px;padding:8px 10px;min-width:0;border-left-width:3px}
+.dcell .dn{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcell .dv{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.dcell .dv b{color:var(--ink);font-weight:650}
+.dcell .ds{font-size:12px;color:var(--muted)}
+.dcell.on{border-color:var(--s3);background:color-mix(in srgb,var(--s3) 11%,var(--surface))}
+.dcell.idle{opacity:.6}
+.who{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--base)}
+.who.play{background:var(--s2)}.who.seat{background:var(--s3)}.who.watch{background:var(--s1)}
+
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:9px;box-shadow:0 6px 22px rgba(0,0,0,.18);padding:8px 10px;font-size:12.5px;max-width:260px}
+#tip .tt{color:var(--ink2);margin-bottom:3px}
+#tip .tr{display:flex;align-items:center;gap:7px;white-space:nowrap}
+#tip .tr b{font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
+#tip .tr span{color:var(--ink2)}
+#tip .tr i{width:12px;height:0;border-top:2px solid;flex:none}
+@media (max-width:640px){
+  .top{position:static}
+  .top .in{padding:10px 16px 8px;gap:6px 10px}
+  .top .sp{display:none}
+  .top h1{font-size:15px;flex:1}
+  .upd{order:3;flex-basis:100%}
+  .seg button{padding:5px 9px}
+  .out{padding:5px 9px}
+  section{scroll-margin-top:8px}
+  .tile .tv{font-size:23px}
+  .hrow{grid-template-columns:minmax(88px,40%) 1fr auto}
+}
+</style>
+</head>
+<body>
+<div id="gate" hidden>
+  <div class="box">
+    <div class="ico" aria-hidden="true">🔒</div>
+    <h1>Mafiya — statistika</h1>
+    <p id="gmsg">Bul bet tek bot iyesi ushın.</p>
+    <p>Kiriw ushın botqa <code>/esabat</code> dep jazıń hám kelgen túymeni basıń.</p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="top"><div class="in">
+    <h1>Mafiya — statistika</h1>
+    <span class="upd"><i class="dot" id="dot"></i><span id="upd">júklenip atır…</span></span>
+    <span class="sp"></span>
+    <div class="seg" id="seg" role="group" aria-label="Dáwir">
+      <button type="button" data-d="7">7 kún</button><button type="button" data-d="30">30 kún</button><button type="button" data-d="90">90 kún</button>
+    </div>
+    <button type="button" class="out" id="out">Shıǵıw</button>
+  </div></header>
+  <div class="wrap">
+    <nav class="toc" id="toc" aria-label="Bólimler"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+'use strict';
+const BASE = location.pathname.replace(/\/stats(\.html|\/in)?\/?$/, '/');
+const KEY = 'mafia_stats_key', NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+let DAYS = 30, D = null, DRAW = [], VIEW = {}, PAINT = {}, SIG = {}, busy = false, timer = 0, fullAt = 0, lbusy = false;
+const LIVE_MS = 2000, FULL_MS = 60000;                          // jonli qism har 2 soniyada; to'liq raqamlar — bazada o'zgarish bo'lganda yoki daqiqada bir
+
+// Bezakli harfli ismlar (𝓝𝓪𝓿𝓻𝓾𝔃): telefonda shu harflardan birortasi chizilmasa — ism oddiy harf bilan ko'rsatiladi (app.js dagi bilan bir xil usul).
+const FANCY = {apple: /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent), ok: new Map(), cx: null, none: -1, pix: null, blank: null};
+try {                                        // yo'q belgilar bir xil «bo'sh katak» bilan chiziladi — eni ham, rasmi ham bir xil
+  const cv = document.createElement('canvas'); cv.width = cv.height = 48;
+  const cx = cv.getContext('2d', {willReadFrequently: true});
+  cx.font = '32px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  FANCY.none = cx.measureText('\u{1D455}').width;      // blokdagi band qilinmagan o'rin — hech bir shriftda yo'q
+  FANCY.cx = cx;
+  const pix = ch => { cx.clearRect(0, 0, 48, 48); cx.fillText(ch, 4, 36); return cx.getImageData(0, 0, 48, 48).data; };
+  const same = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+  const blank = pix('\u{1D455}').slice();
+  if (same(blank, pix('\u{1D49D}'))) { FANCY.blank = blank; FANCY.pix = ch => !same(blank, pix(ch)); }      // bo'sh katak hamma belgi uchun bir xil chizilsa — rasm bo'yicha ham solishtirsa bo'ladi
+} catch (e) {}
+const RE_MATH = /[\u{1D400}-\u{1D7FF}]/gu, RE_PUA = /[-]/g;
+// Har bir harf alohida tekshiriladi: ba'zi telefonlarda blokning bir qismi bor, bir qismi yo'q (masalan nuqtasiz 𝚤 — U+1D6A4).
+// Eni bo'sh katak eni bilan bir xil chiqsa — rasmi ham solishtiriladi (bor harfning eni tasodifan teng kelishi mumkin).
+// Satrdagi birorta harf chizilmasa — butun satr oddiy harfga o'giriladi (yarmi bezakli, yarmi oddiy bo'lib qolmasin).
+function hasGlyph(ch) {
+  let v = FANCY.ok.get(ch);
+  if (v === undefined) {
+    v = !FANCY.cx || FANCY.cx.measureText(ch).width !== FANCY.none;
+    if (!v && FANCY.pix) try { v = FANCY.pix(ch); } catch (e) {}
+    FANCY.ok.set(ch, v);
+  }
+  return v;
+}
+function plainStr(s) {
+  if (s.indexOf('\uD835') >= 0) { const m = s.match(RE_MATH); if (m && !m.every(hasGlyph)) s = s.replace(RE_MATH, ch => ch.normalize('NFKC')); }
+  return FANCY.apple ? s : s.replace(RE_PUA, '');
+}
+function deFancy(o) {
+  if (typeof o === 'string') return plainStr(o);
+  if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) if (typeof o[i] === 'string' || (o[i] && typeof o[i] === 'object')) o[i] = deFancy(o[i]); return o; }
+  if (o && typeof o === 'object') for (const k in o) { const v = o[k]; if (typeof v === 'string' || (v && typeof v === 'object')) o[k] = deFancy(v); }
+  return o;
+}
+// ---------------------------------------------------------------- kichik yordamchilar
+function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function sv(tag, at) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; }
+const fmt = n => (n == null ? '—' : Number(n).toLocaleString('ru-RU'));
+const pct = (a, b) => (b ? Math.round(100 * a / b) : 0);
+const compact = v => (v >= 10000 ? (v / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + 'K' : fmt(v));
+const p2 = n => String(n).padStart(2, '0');
+const WD = ['Ek', 'Dú', 'Si', 'Sá', 'Pi', 'Ju', 'She'];
+function dshort(iso) { return iso.slice(8, 10) + '.' + iso.slice(5, 7); }
+function dlong(iso) { const d = new Date(iso + 'T00:00:00'); return dshort(iso) + '.' + iso.slice(0, 4) + ' (' + WD[d.getDay()] + ')'; }
+function hm(ts) { const d = new Date(ts * 1000); return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+function hms(ts) { const d = new Date(ts * 1000); return hm(ts) + ':' + p2(d.getSeconds()); }
+function dur(sec) {
+  sec = Math.max(0, Math.floor(sec)); const d = Math.floor(sec / 86400), hh = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+  return d ? d + ' kún ' + hh + ' saat' : hh ? hh + ' saat ' + m + ' min' : m + ' min';
+}
+let MEM = null;                                                   // brauzer xotirasi yopiq bo'lsa (maxfiy oyna) — kalit shu sahifa ochiq turguncha
+function store(v) {
+  if (v === undefined) { try { return localStorage.getItem(KEY) || MEM; } catch (e) { return MEM; } }
+  MEM = v;
+  try { if (v === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, v); } catch (e) {}
+  return v;
+}
+
+// ---------------------------------------------------------------- qalqib chiquvchi izoh
+const tipEl = $('tip');
+function tipShow(x, y, title, rows) {
+  tipEl.replaceChildren();
+  if (title) tipEl.append(h('div', 'tt', title));
+  for (const r of rows) {
+    const row = h('div', 'tr');
+    if (r[2]) { const k = h('i'); k.style.borderColor = r[2]; row.append(k); }
+    row.append(h('b', '', r[1]), h('span', '', r[0]));
+    tipEl.append(row);
+  }
+  tipEl.hidden = false;
+  const w = tipEl.offsetWidth, hh = tipEl.offsetHeight;
+  let l = x + 14, t = y - hh - 12;
+  if (l + w > innerWidth - 8) l = x - w - 14;
+  if (l < 8) l = 8;
+  if (t < 8) t = y + 16;
+  tipEl.style.left = l + 'px'; tipEl.style.top = t + 'px';
+}
+function tipHide() { tipEl.hidden = true; }
+function tipOn(el, title, rows) {                              // sichqoncha ham, klaviatura fokusi ham bir xil izoh ko'rsatadi
+  el.tabIndex = 0;
+  el.addEventListener('pointermove', e => tipShow(e.clientX, e.clientY, title, rows));
+  el.addEventListener('pointerleave', tipHide);
+  el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); tipShow(r.left + r.width / 2, r.top, title, rows); });
+  el.addEventListener('blur', tipHide);
+}
+
+// ---------------------------------------------------------------- qurilish bloklari
+function tiles(arr) {
+  const g = h('div', 'tiles');
+  for (const t of arr) {
+    const b = h('div', 'tile');
+    b.dataset.v = t.quiet ? '' : t.value;
+    b.append(h('div', 'tl', t.label), h('div', 'tv' + (t.small ? ' sm' : ''), t.value));
+    if (t.delta != null || t.sub) {
+      const d = h('div', 'td');
+      if (t.delta != null) {
+        const up = t.delta > 0, same = t.delta === 0;
+        d.append(h('span', same ? '' : up ? 'up' : 'down', same ? '= ' : (up ? '▲ +' : '▼ −') + fmt(Math.abs(t.delta)) + ' '));
+      }
+      if (t.sub) d.append(document.createTextNode(t.sub));
+      b.append(d);
+    }
+    g.append(b);
+  }
+  return g;
+}
+function tbl(heads, rows, num) {
+  const w = h('div', 'tw'), t = h('table'), hr = h('tr');
+  heads.forEach((x, i) => hr.append(h('th', num && num.includes(i) ? 'n' : '', x)));
+  const th = h('thead'); th.append(hr); t.append(th);
+  const tb = h('tbody');
+  for (const r of rows) {
+    const tr = h('tr');
+    r.forEach((x, i) => { const td = h('td', num && num.includes(i) ? 'n' : ''); if (x instanceof Node) td.append(x); else td.textContent = x == null ? '—' : x; tr.append(td); });
+    tb.append(tr);
+  }
+  t.append(tb); w.append(t); return w;
+}
+function card(id, title, sub, draw, table) {
+  const f = h('figure', 'card'), hd = h('div', 'chd'), tt = h('div', 't'), body = h('div', 'cbody');
+  body.dataset.k = id;
+  tt.append(h('h3', '', title)); if (sub) tt.append(h('p', 'sub', sub));
+  hd.append(tt);
+  const paint = () => { body.replaceChildren(); if (VIEW[id] && table) { const x = table(); body.append(tbl(x[0], x[1], x[2])); } else draw(body); };
+  if (table) {
+    const b = h('button', 'tgl', VIEW[id] ? 'Grafik' : 'Keste'); b.type = 'button';
+    b.onclick = () => { VIEW[id] = !VIEW[id]; b.textContent = VIEW[id] ? 'Grafik' : 'Keste'; tipHide(); paint(); };
+    hd.append(b);
+  }
+  DRAW.push(paint); PAINT[id] = paint; f.append(hd, body); return f;
+}
+function section(id, title, note) {
+  const s = h('section'); s.id = id; s.append(h('h2', '', title)); if (note) s.append(h('p', 'note', note));
+  for (let i = 3; i < arguments.length; i++) if (arguments[i]) s.append(arguments[i]);
+  return s;
+}
+function grid(one) { const g = h('div', 'grid' + (one ? ' one' : '')); for (let i = 1; i < arguments.length; i++) if (arguments[i]) g.append(arguments[i]); return g; }
+function legend(items, line) {
+  const l = h('div', 'legend');
+  for (const it of items) { const s = h('span'), k = h('i', line ? 'ln' : 'bx'); if (line) k.style.borderColor = it.c; else k.style.background = it.c; s.append(k, document.createTextNode(it.name)); l.append(s); }
+  return l;
+}
+const empty = (el, text) => el.append(h('div', 'empty', text || 'Házirshe maǵlıwmat joq'));
+
+// ---------------------------------------------------------------- grafiklar
+function axis(maxV) {
+  if (!(maxV > 0)) maxV = 1;
+  const raw = maxV / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  let step = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+  if (step < 1) step = 1;
+  const top = Math.ceil(maxV / step) * step, t = [];
+  for (let v = 0; v <= top + 1e-9; v += step) t.push(Math.round(v));
+  return { top, ticks: t };
+}
+function frame(host, H, L, R, T, B, maxV, label) {
+  const W = Math.max(240, Math.floor(host.clientWidth)), ax = axis(maxV), ph = H - T - B;
+  const g = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': label || '' });
+  const y = v => T + ph - (v / ax.top) * ph;
+  for (const t of ax.ticks) {
+    g.append(sv('line', { x1: L, x2: W - R, y1: y(t), y2: y(t), class: t ? 'grid' : 'base' }));
+    const tx = sv('text', { x: L - 6, y: y(t) + 3.5, 'text-anchor': 'end' }); tx.textContent = compact(t); g.append(tx);
+  }
+  return { g, W, y, pw: W - L - R, ph };
+}
+// ustunli: o.items = [{x: o'q yozuvi, v: qiymat, t: izoh sarlavhasi, tip: [[nom, qiymat]]}]
+function colChart(host, o) {
+  const items = o.items, n = items.length;
+  if (!n || !items.some(i => i.v > 0)) return empty(host);
+  const H = o.h || 196, L = 36, R = 8, T = 18, B = 22;
+  const f = frame(host, H, L, R, T, B, Math.max(...items.map(i => i.v)), o.title), g = f.g;
+  const band = f.pw / n, bw = Math.max(1.5, Math.min(24, band - 2)), yb = T + f.ph;
+  const every = Math.max(1, Math.ceil(n * (o.lw || 36) / f.pw));
+  let imax = 0; items.forEach((it, i) => { if (it.v > items[imax].v) imax = i; });
+  const lastLab = imax !== n - 1 && (n - 1 - imax) * band < 30 ? -1 : n - 1;
+  items.forEach((it, i) => {
+    const cx = L + band * (i + .5), top = f.y(it.v), r = Math.min(4, bw / 2, yb - top);
+    let bar = null;
+    if (it.v > 0) {
+      const x0 = cx - bw / 2, x1 = cx + bw / 2;
+      bar = sv('path', { class: 'bar', d: 'M' + x0 + ',' + yb + 'V' + (top + r) + 'Q' + x0 + ',' + top + ' ' + (x0 + r) + ',' + top + 'H' + (x1 - r) + 'Q' + x1 + ',' + top + ' ' + x1 + ',' + (top + r) + 'V' + yb + 'Z' });
+      g.append(bar);
+      if (i === imax || i === lastLab) { const tx = sv('text', { x: Math.min(f.W - R - 8, Math.max(L + 8, cx)), y: top - 5, 'text-anchor': 'middle', class: 'val' }); tx.textContent = fmt(it.v); g.append(tx); }
+    }
+    if ((n - 1 - i) % every === 0) { const tx = sv('text', { x: cx, y: H - 6, 'text-anchor': 'middle' }); tx.textContent = it.x; g.append(tx); }
+    const hit = sv('rect', { class: 'hit', x: L + band * i, y: T, width: band, height: f.ph + B });
+    tipOn(hit, it.t, it.tip);
+    if (bar) { const on = () => bar.classList.add('on'), off = () => bar.classList.remove('on'); hit.addEventListener('pointerenter', on); hit.addEventListener('pointerleave', off); hit.addEventListener('focus', on); hit.addEventListener('blur', off); }
+    g.append(hit);
+  });
+  host.append(g);
+}
+// chiziqli: o.pos = [0..1] nuqtalar o'rni, o.tt = izoh sarlavhalari, o.xt = [{p, label}] o'q yozuvlari, o.series = [{name, c, v: []}]
+function lineChart(host, o) {
+  const n = o.pos.length, S = o.series;
+  if (n < 2) return empty(host, 'Grafik ushın maǵlıwmat ele az');
+  const H = o.h || 196, L = 36, R = 40, T = 14, B = 22;
+  const f = frame(host, H, L, R, T, B, Math.max(1, ...S.map(s => Math.max(...s.v))), o.title), g = f.g;
+  const X = i => L + f.pw * o.pos[i];
+  host.append(legend(S, true));
+  for (const t of o.xt) { const tx = sv('text', { x: L + f.pw * t.p, y: H - 6, 'text-anchor': 'middle' }); tx.textContent = t.label; g.append(tx); }
+  const ends = [];
+  S.forEach((s, k) => {
+    let d = '';
+    s.v.forEach((v, i) => { d += (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + f.y(v).toFixed(1); });
+    if (S.length === 1) { const a = sv('path', { class: 'area', d: d + 'L' + X(n - 1).toFixed(1) + ',' + (T + f.ph) + 'L' + X(0).toFixed(1) + ',' + (T + f.ph) + 'Z' }); a.style.fill = s.c; g.append(a); }
+    const p = sv('path', { class: 'line', d }); p.style.stroke = s.c; g.append(p);
+    const ey = f.y(s.v[n - 1]);
+    const dot = sv('circle', { class: 'enddot', cx: X(n - 1), cy: ey, r: 4 }); dot.style.fill = s.c; g.append(dot);
+    if (!ends.some(v => Math.abs(v - ey) < 13)) { const tx = sv('text', { x: X(n - 1) + 9, y: ey + 4, class: 'val' }); tx.textContent = fmt(s.v[n - 1]); g.append(tx); }
+    ends.push(ey);
+  });
+  const cross = sv('line', { class: 'cross', y1: T, y2: T + f.ph, visibility: 'hidden' }); g.append(cross);
+  const dots = S.map(s => { const c = sv('circle', { class: 'enddot', r: 4, visibility: 'hidden' }); c.style.fill = s.c; g.append(c); return c; });
+  const hit = sv('rect', { class: 'hit', x: L, y: T, width: f.pw + R, height: f.ph + B, tabindex: 0 });
+  let cur = n - 1;
+  const show = (i, cx, cy) => {
+    cur = i; cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('visibility', 'visible');
+    S.forEach((s, k) => { dots[k].setAttribute('cx', X(i)); dots[k].setAttribute('cy', f.y(s.v[i])); dots[k].setAttribute('visibility', 'visible'); });
+    tipShow(cx, cy, o.tt[i], S.map(s => [s.name, fmt(s.v[i]), s.c]));
+  };
+  const hide = () => { cross.setAttribute('visibility', 'hidden'); dots.forEach(c => c.setAttribute('visibility', 'hidden')); tipHide(); };
+  const near = px => { const q = (px - L) / f.pw; let b = 0, bd = 9; o.pos.forEach((p, i) => { const dd = Math.abs(p - q); if (dd < bd) { bd = dd; b = i; } }); return b; };
+  hit.addEventListener('pointermove', e => { const r = g.getBoundingClientRect(); show(near((e.clientX - r.left) * f.W / r.width), e.clientX, e.clientY); });
+  hit.addEventListener('pointerleave', hide);
+  const kb = i => { const r = g.getBoundingClientRect(); show(i, r.left + X(i) * r.width / f.W, r.top + T); };
+  hit.addEventListener('focus', () => kb(cur));
+  hit.addEventListener('blur', hide);
+  hit.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { kb(Math.max(0, cur - 1)); e.preventDefault(); } if (e.key === 'ArrowRight') { kb(Math.min(n - 1, cur + 1)); e.preventDefault(); } });
+  g.append(hit); host.append(g);
+}
+// gorizontal ustunlar (bitta rang): rows = [{label, v, text, small, tip}]
+function hbars(host, rows, o) {
+  o = o || {};
+  if (!rows.length || !rows.some(r => r.v > 0)) return empty(host);
+  const max = o.max || Math.max(1, ...rows.map(r => r.v));
+  for (const r of rows) {
+    const row = h('div', 'hrow'), trk = h('div', 'trk'), fill = h('div', 'fill'), val = h('span', 'val', r.text != null ? r.text : fmt(r.v));
+    fill.style.width = Math.max(r.v > 0 ? .6 : 0, 100 * r.v / max) + '%';
+    if (r.small) { val.append(' '); val.append(h('small', '', r.small)); }
+    trk.append(fill); row.append(h('span', 'lab', r.label), trk, val);
+    tipOn(row, r.label, r.tip || [[o.unit || '', r.text != null ? r.text : fmt(r.v)]]);
+    host.append(row);
+  }
+}
+// ulushli qatorlar: o.keys = [{key, name, c, ink}], o.rows = [{label, n, <key>: son}]
+function stackRows(host, o) {
+  if (!o.rows.length) return empty(host);
+  host.append(legend(o.keys, false));
+  const hd = h('div', 'shead'); hd.append(h('span', '', o.head[0]), h('span', '', ''), h('span', '', o.head[1])); hd.lastChild.style.textAlign = 'right'; host.append(hd);
+  const segs = [];
+  for (const r of o.rows) {
+    const row = h('div', 'srow'), bar = h('div', 'sbar');
+    for (const k of o.keys) {
+      const v = r[k.key] || 0; if (!v) continue;
+      const s = h('div', 'seg2'); s.style.flex = v + ' 0 0'; s.style.background = k.c; if (k.ink) s.style.color = k.ink;
+      tipOn(s, o.head[0] + ': ' + r.label, [[k.name, fmt(v) + ' (' + pct(v, r.n) + '%)', k.c]]);
+      segs.push([s, pct(v, r.n) + '%']); bar.append(s);
+    }
+    row.append(h('span', 'lab', r.label), bar, h('span', 'cnt', fmt(r.n)));
+    host.append(row);
+  }
+  for (const [s, t] of segs) if (s.offsetWidth >= 40) s.textContent = t;      // yozuv faqat sig'adigan bo'lakka qo'yiladi; qolgani izoh va jadvalda
+}
+
+// ---------------------------------------------------------------- bo'limlar
+const C = { s1: 'var(--s1)', s2: 'var(--s2)', s3: 'var(--s3)', s4: 'var(--s4)' };
+
+// --- reklama manbalari: natija jadvali va havola yasash
+let SRCCODE = '';                                                 // yozilayotgan belgi (sahifa qayta qurilganda yo'qolmasin)
+function srcFill(el, d) {                                         // telefon eniga sig'adigan ixcham jadval: son ustida, ulushi ostida
+  const X = d.sources;
+  const cell = (v, sub) => { const w = h('div'); w.append(h('span', 'v', v)); if (sub) w.append(h('small', '', sub)); return w; };
+  const part = (a, b) => cell(fmt(a), b ? pct(a, b) + '%' : '—');
+  const line = (r, first) => [first, cell(fmt(r.new)), part(r.g1, r.new), part(r.g3, r.new), part(r.back, r.new), cell(fmt(r.stars))];
+  if (!X.rows.length) empty(el, 'Ele hesh kim reklama siltemesi arqalı kelmedi. Qasındaǵı kartada silteme jasap, onı reklamaǵa qoyıń.');
+  const rows = X.rows.map(r => line(r, cell(r.src, fmt(r.clicks) + ' basıw · ' + fmt(r.people) + ' adam')))
+    .concat(X.base.map(r => line(r, cell(r.label, 'salıstırıw ushın'))));
+  const t = tbl(['Derek', 'Jańa', '1 oyın', '3+', 'Qaytqan', '⭐'], rows, [1, 2, 3, 4, 5]);
+  t.classList.add('srct');
+  const trs = t.querySelectorAll('tbody tr');
+  X.base.forEach((_, i) => { const tr = trs[X.rows.length + i]; tr.classList.add('base'); if (!i && X.rows.length) tr.classList.add('sep'); });
+  el.append(t);
+}
+function copyText(text, btn) {
+  const was = btn.textContent, done = () => { btn.textContent = 'Kóshirildi ✓'; setTimeout(() => { btn.textContent = was; }, 1400); };
+  const old = () => { const ta = h('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.append(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old); else old();
+}
+function linkFill(el, d) {
+  const bot = d.live.botname || '', pre = (d.sources.prefix || 's_');
+  if (!bot) return empty(el, 'Bot ele tayar emes — silteme jasap bolmaydı');
+  const w = h('div', 'lk'), inp = h('input'), out = h('div');
+  inp.id = 'srcin'; inp.type = 'text'; inp.maxLength = 40; inp.placeholder = 'mısalı: nokis_kanal'; inp.value = SRCCODE;
+  inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('aria-label', 'Derek belgisi');
+  const paint = () => {
+    SRCCODE = inp.value;
+    const code = inp.value.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24).replace(/_+$/, '');
+    out.replaceChildren();
+    if (!code) { out.append(h('div', 'empty', 'Belgi jazıń: latın háripleri hám sanlar (24 belgige shekem). Mısalı kanaldıń atı.')); return; }
+    const links = [['Telegram Ads ushın (aldın bot ashıladı, «Start» basıladı)', 'https://t.me/' + bot + '?start=' + pre + code]];
+    if (d.live.main_app) links.push(['Kanal postı ushın (oyın birden ashıladı)', 'https://t.me/' + bot + '?startapp=' + pre + code]);
+    for (const [lab, url] of links) {
+      const r = h('div', 'lkr'), b = h('button', 'tgl', 'Kóshiriw'); b.type = 'button'; b.onclick = () => copyText(url, b);
+      r.append(h('div', 'lkl', lab), h('code', '', url), b); out.append(r);
+    }
+  };
+  inp.oninput = paint; paint();
+  w.append(inp, out); el.append(w);
+}
+// jonli bloklar: to'liq chizishda ham, har 2 soniyalik yangilashda ham shu funksiyalar ishlatiladi
+function nowTiles(d) {
+  const lv = d.live;
+  const g = tiles([
+    { label: 'Onlayn', value: fmt(lv.online) },
+    { label: 'Oyında', value: fmt(lv.playing) },
+    { label: 'Stolda kútip otır', value: fmt(lv.seated) },
+    { label: 'Tamashagóyler', value: fmt(lv.waiting) },
+    { label: 'Barıp atırǵan oyınlar', value: fmt(lv.games) },
+    { label: 'Server islep tur', value: dur(d.now - lv.since), small: true, quiet: true, sub: 'versiya ' + (lv.ver || '—') },
+  ]);
+  g.id = 'lv-now'; return g;
+}
+function todayTiles(d) {
+  const t = d.today;
+  const g = tiles([
+    { label: 'Oyınlar', value: fmt(t.games), delta: t.games - t.games_y, sub: 'keshe usı waqıtta ' + fmt(t.games_y) + ' · kún boyı ' + fmt(t.games_yd) },
+    { label: 'Oynaǵan adamlar', value: fmt(t.players), delta: t.players - t.players_y, sub: 'keshe usı waqıtta ' + fmt(t.players_y) + ' · kún boyı ' + fmt(t.players_yd) },
+    { label: 'Jańa oyınshılar', value: fmt(t.new), delta: t.new - t.new_y, sub: 'keshe usı waqıtta ' + fmt(t.new_y) + ' · kún boyı ' + fmt(t.new_yd) },
+    { label: 'Botqa kirgen adamlar', value: fmt(t.entered), sub: 'búgin ilovanı ashqanlar' },
+    { label: 'Eń kóp onlayn', value: fmt(Math.max(t.peak, d.live.online || 0)), sub: t.peak_yd ? 'keshe ' + fmt(t.peak_yd) : 'búgingi eń joqarı san' },
+  ]);
+  g.id = 'lv-today'; return g;
+}
+function roomsFill(el, d) {
+  const rooms = d.live.rooms || [];
+  if (!rooms.length) return empty(el, 'Házir ashıq stol joq');
+  const name = r => { const w = h('div'); w.append(h('div', '', r.title + (r.practice ? ' (reytingsiz)' : ''))); if (r.names && r.names.length) w.append(h('div', 'nm', r.names.join(', '))); return w; };
+  el.append(tbl(['Stol', 'Jaǵdayı', 'Adam', 'Bot', 'Tamashagóy'], rooms.map(r => [name(r),
+    r.phase + (r.run && r.day ? ' · ' + r.day + '-kún' : ''), r.here === r.humans ? fmt(r.humans) : r.here + ' / ' + r.humans, fmt(r.bots), fmt(r.spect)]), [2, 3, 4]));
+}
+// kim onlayn: o'yindagi ismi, rayoni, hozir qayerda
+const WHERE = { play: 'oyında', seat: 'kútip otır', watch: 'tamasha qılıp otır' };
+function distName(dd) { if (dd === 99) return 'Basqa aymaq'; const x = D && D.districts.rows.find(r => r.d === dd); return x ? x.name : '—'; }
+function whereTxt(p) { return p.s === 'home' || !p.w ? 'bas bette' : p.w + ' · ' + WHERE[p.s]; }
+function peopleFill(el, d) {
+  const P = d.live.people || [];
+  if (!P.length) return empty(el, 'Házir hesh kim onlayn emes');
+  const name = p => { const w = h('span'); w.append(h('i', 'who ' + p.s), document.createTextNode(p.n || '—')); return w; };
+  el.append(legendDots(), tbl(['Atı', 'Rayonı', 'Qay jerde'], P.map(p => [name(p), distName(p.d), whereTxt(p)])));
+}
+function legendDots() {
+  const l = h('div', 'legend');
+  for (const [k, t] of [['play', 'oyında'], ['seat', 'stolda kútip otır'], ['watch', 'tamasha'], ['home', 'bas bette']]) { const x = h('span'); x.append(h('i', 'who ' + k), document.createTextNode(t)); l.append(x); }
+  for (const i of l.querySelectorAll('i')) i.style.marginRight = '0';
+  return l;
+}
+// rayon stollari: har rayon stolida hozir nechta odam bor va shu rayondan nechta odam onlayn
+function distNow(d) {
+  const lv = d.live, rooms = lv.rooms || [], ppl = lv.people || [], fl = lv.flags || {};
+  const common = String(fl.COMMON_DISTRICTS || '').split(',').map(Number), one = !!fl.ONE_TABLE;
+  const mk = (name, rs, on, note) => {
+    const run = rs.find(r => r.run), here = rs.reduce((a, r) => a + r.here, 0), spect = rs.reduce((a, r) => a + r.spect, 0);
+    return { name, here, spect, on, note, names: [].concat.apply([], rs.map(r => r.names || [])),
+      state: run ? run.phase + (run.day ? ' · ' + run.day + '-kún' : '') : here + spect ? 'jıynalıp atır' : '' };
+  };
+  const out = [mk('Ulıwma stol', rooms.filter(r => r.kind === 'common'), null, '')];
+  for (const x of d.districts.rows) out.push(mk(x.name, rooms.filter(r => r.kind === 'district' && r.d === x.d), ppl.filter(p => p.d === x.d).length,
+    one || common.includes(x.d) ? 'ulıwma stolda oynaydı' : ''));
+  const grp = rooms.filter(r => r.kind === 'group'), cl = rooms.filter(r => r.kind === 'closed');
+  if (grp.length) out.push(mk('Gruppa stolları', grp, null, ''));
+  if (cl.length) out.push(mk('Jabıq stollar', cl, null, ''));
+  const oth = ppl.filter(p => p.d === 99).length, non = ppl.filter(p => !p.d).length;
+  if (oth) out.push({ name: 'Basqa aymaq', here: 0, spect: 0, on: oth, note: 'ulıwma stolda oynaydı', names: [], state: '' });
+  if (non) out.push({ name: 'Rayon saylamaǵan', here: 0, spect: 0, on: non, note: 'ele rayon saylamaǵan', names: [], state: '' });
+  const rank = x => x.here + x.spect ? 0 : x.on ? 1 : 2;           // avval odami bor stollar, keyin onlayn odami bor rayonlar, oxirida bo'shlari
+  return out.map((x, i) => [x, i ? rank(x) : -1, i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(a => a[0]);
+}
+function dboardFill(el, d) {
+  const g = h('div', 'dboard');
+  for (const x of distNow(d)) {
+    const at = x.here + x.spect, c = h('div', 'dcell' + (at ? ' on' : x.on ? '' : ' idle'));
+    c.append(h('div', 'dn', x.name));
+    const v = h('div', 'dv');
+    if (at) { v.append(document.createTextNode('stolda '), h('b', '', fmt(x.here)), document.createTextNode(' adam' + (x.spect ? ' · tamashagóy ' + fmt(x.spect) : ''))); }
+    else v.textContent = x.note || 'stol bos';
+    c.append(v);
+    if (x.state) c.append(h('div', 'ds', x.state));
+    if (x.on) c.append(h('div', 'ds', 'onlayn: ' + fmt(x.on)));
+    if (x.names.length) c.append(h('div', 'nm', x.names.join(', ')));
+    g.append(c);
+  }
+  el.append(g);
+}
+function dboardTable(d) {
+  return [['Rayon / stol', 'Stolda', 'Tamashagóy', 'Onlayn', 'Jaǵdayı'],
+    distNow(d).map(x => [x.name, fmt(x.here), fmt(x.spect), x.on == null ? '—' : fmt(x.on), x.state || x.note || (x.here + x.spect ? '' : 'stol bos')]), [1, 2, 3]];
+}
+function swap(id, fresh) {                                        // blokni joyida almashtiradi; soni o'zgargan plitka bir lahza yonadi
+  const old = $(id); if (!old) return;
+  const was = [...old.children].map(x => x.dataset.v);
+  [...fresh.children].forEach((x, i) => { if (x.dataset.v && was[i] !== undefined && was[i] !== x.dataset.v) x.classList.add('chg'); });
+  old.replaceWith(fresh);
+}
+function patch() {                                                // jonli qism: sahifa qayta qurilmaydi (grafiklar, jadvallar joyida qoladi)
+  swap('lv-now', nowTiles(D)); swap('lv-today', todayTiles(D));
+  const lv = D.live;
+  repaint('rooms', lv.rooms); repaint('people', lv.people); repaint('dnow', [lv.rooms, lv.people, lv.flags]);
+}
+function repaint(id, data) {                                      // karta faqat mazmuni o'zgarganda qayta chiziladi (o'qib turgan joy sakramaydi)
+  const sig = JSON.stringify(data);
+  if (SIG[id] === sig || !PAINT[id]) return;
+  SIG[id] = sig; PAINT[id]();
+}
+function build(d) {
+  const lv = d.live, t = d.today, per = 'sońǵı ' + d.days + ' kún', out = [];
+
+  // --- hozir
+  out.push(section('now', 'Házir', 'Real waqıtta — hár 2 sekundta jańalanadı',
+    nowTiles(d),
+    grid(false,
+      card('people', 'Kimler onlayn', 'Oyındaǵı atı, rayonı hám házir qay jerde ekeni', el => peopleFill(el, D)),
+      card('dnow', 'Rayon stolları — házir', 'Qaysı stolda adam bar hám hár rayonnan neshe adam onlayn', el => dboardFill(el, D), () => dboardTable(D))),
+    grid(false,
+      card('load', 'Onlayn — sońǵı 24 saat', 'Hár 5 minuttaǵı eń joqarı san', el => {
+        const L = d.load, t0 = d.now - 86400;
+        const xt = []; const first = new Date((t0 + 3599) * 1000); first.setMinutes(0, 0, 0);
+        for (let x = first.getTime() / 1000; x <= d.now; x += 3600) { const hh = new Date(x * 1000).getHours(); if (hh % 6 === 0) xt.push({ p: (x - t0) / 86400, label: p2(hh) + ':00' }); }
+        lineChart(el, { title: 'Onlayn', pos: L.map(r => Math.min(1, Math.max(0, (r[0] - t0) / 86400))), tt: L.map(r => hm(r[0])), xt,
+          series: [{ name: 'Onlayn', c: C.s1, v: L.map(r => r[1]) }, { name: 'Oyında', c: C.s2, v: L.map(r => r[2]) }] });
+      }, () => [['Waqıt', 'Onlayn', 'Oyında'], d.load.slice().reverse().map(r => [hm(r[0]), fmt(r[1]), fmt(r[2])]), [1, 2]]),
+      card('rooms', 'Ashıq stollar', 'Házir ashıq turǵan barlıq stollar hám kim otırǵanı', el => roomsFill(el, D))
+    )));
+
+  // --- bugun
+  out.push(section('today', 'Búgin', 'Real waqıtta · salıstırıw — keshe usı waqıtqa shekem bolǵan san menen',
+    todayTiles(d)));
+
+  // --- kunlar bo'yicha
+  const dl = d.daily, nD = dl.length;
+  const xtD = []; { const ev = Math.max(1, Math.ceil(nD / 7)); for (let i = nD - 1; i >= 0; i -= ev) xtD.push({ p: nD > 1 ? i / (nD - 1) : .5, label: dshort(dl[i].d) }); }
+  out.push(section('days', 'Kúnler boyınsha', per,
+    grid(false,
+      card('dgames', 'Kúnlik oyınlar', per, el => colChart(el, { title: 'Kúnlik oyınlar', items: dl.map(x => ({ x: dshort(x.d), v: x.games, t: dlong(x.d), tip: [['oyın', fmt(x.games)], ['oynaǵan adam', fmt(x.players)]] })) }),
+        () => [['Kún', 'Oyınlar', 'Oynaǵan adamlar', 'Jańa oyınshılar', 'Eń kóp onlayn'], dl.slice().reverse().map(x => [dlong(x.d), fmt(x.games), fmt(x.players), fmt(x.new), x.peak ? fmt(x.peak) : '—']), [1, 2, 3, 4]]),
+      card('dplayers', 'Kúnlik oyınshılar', per, el => lineChart(el, { title: 'Kúnlik oyınshılar', pos: dl.map((x, i) => (nD > 1 ? i / (nD - 1) : .5)), tt: dl.map(x => dlong(x.d)), xt: xtD,
+        series: [{ name: 'Oynaǵan adamlar', c: C.s1, v: dl.map(x => x.players) }, { name: 'Jańa oyınshılar', c: C.s2, v: dl.map(x => x.new) }] }),
+        () => [['Kún', 'Oynaǵan adamlar', 'Jańa oyınshılar'], dl.slice().reverse().map(x => [dlong(x.d), fmt(x.players), fmt(x.new)]), [1, 2]]),
+      card('hours', 'Oyınlar saat boyınsha', per + ' ishinde qaysı saatta neshe oyın bolǵan', el => colChart(el, { title: 'Oyınlar saat boyınsha', lw: 22,
+        items: d.hours.map(x => ({ x: p2(x.h), v: x.n, t: p2(x.h) + ':00–' + p2(x.h) + ':59', tip: [[per, fmt(x.n)], ['búgin', fmt(x.today)]] })) }),
+        () => [['Saat', per, 'Búgin'], d.hours.map(x => [p2(x.h) + ':00', fmt(x.n), fmt(x.today)]), [1, 2]])
+    )));
+
+  // --- o'yinchilar
+  const P = d.players;
+  out.push(section('players', 'Oyınshılar', null,
+    tiles([
+      { label: 'Jámi oyınshılar', value: fmt(P.total) },
+      { label: '24 saatta oynaǵan', value: fmt(P.d1), sub: pct(P.d1, P.total) + '% oyınshı' },
+      { label: '7 kúnde oynaǵan', value: fmt(P.d7), sub: pct(P.d7, P.total) + '% oyınshı' },
+      { label: '30 kúnde oynaǵan', value: fmt(P.d30), sub: pct(P.d30, P.total) + '% oyınshı' },
+      { label: 'Hesh oynamaǵan', value: fmt(P.never), sub: pct(P.never, P.total) + '% oyınshı' },
+      { label: 'Xabarǵa razı', value: fmt(P.notify), sub: 'stol jıynalsa bot jazadı' },
+    ]),
+    grid(false,
+      card('buckets', 'Kim neshe oyın oynaǵan', 'Barlıq oyınshılar', el => hbars(el, P.buckets.map(b => ({ label: b.label, v: b.n, small: pct(b.n, P.total) + '%', tip: [['oyınshı', fmt(b.n)], ['úlesi', pct(b.n, P.total) + '%']] }))),
+        () => [['Oyınlar sanı', 'Oyınshı', 'Úlesi'], P.buckets.map(b => [b.label, fmt(b.n), pct(b.n, P.total) + '%']), [1, 2]]),
+      card('funnel', 'Jańa kelgenler qalay oynaydı', per + ' ishinde qosılǵanlar', el => { const a = P.funnel[0].n; hbars(el, P.funnel.map(b => ({ label: b.label, v: b.n, small: pct(b.n, a) + '%', tip: [['adam', fmt(b.n)], ['jańa kelgenlerden', pct(b.n, a) + '%']] })), { max: Math.max(1, a) }); },
+        () => [['Basqısh', 'Adam', 'Úlesi'], P.funnel.map(b => [b.label, fmt(b.n), pct(b.n, P.funnel[0].n) + '%']), [1, 2]])
+    )));
+
+  // --- reklama manbalari
+  out.push(section('ads', 'Reklama derekleri', per + ' · hár bir reklama siltemesine bólek belgi qoyılsa, qaysı reklama neshe oyınshı ákelgeni kórinedi',
+    grid(false,
+      card('srcs', 'Derekler boyınsha nátiyje', 'Jańa — usı derekten kelgen jańa oyınshılar · 1 oyın, 3+ — solardan neshewi keminde 1 yamasa 3 oyın oynadı · Qaytqan — basqa kúni qaytıp oynaǵanlar · ⭐ — tólegen juldızları · at astında: silteme neshe ret basıldı hám neshe adam bastı', el => srcFill(el, d)),
+      card('srclink', 'Reklama siltemesin jasaw', 'Hár bir kanal yamasa daǵaza ushın bólek belgi jazıń — nátiyjesi kestede bólek qatar bolıp shıǵadı', el => linkFill(el, D)))));
+
+  // --- rayonlar
+  const R = d.districts, rmax = Math.max(1, ...R.rows.map(r => r.users));
+  const sign = v => (v == null ? '—' : v > 0 ? '+' + fmt(v) : v < 0 ? '−' + fmt(-v) : '0');
+  out.push(section('districts', 'Rayonlar', 'Oyınlar — ' + per,
+    tiles([
+      { label: 'Ulıwma stoldaǵı oyınlar', value: fmt(R.common) },
+      { label: 'Rayon stollarındaǵı oyınlar', value: fmt(R.tables) },
+      { label: 'Gruppa stollarındaǵı oyınlar', value: fmt(R.groups) },
+      { label: 'Jabıq stollardaǵı oyınlar', value: fmt(R.closed), sub: R.old ? 'stolı jazılmaǵan eski oyınlar ' + fmt(R.old) : null },
+      { label: 'Rayon saylamaǵanlar', value: fmt(R.none), sub: '7 kúnde oynaǵanı ' + fmt(R.none_active) },
+      { label: '«Basqa aymaq»', value: fmt(R.other), sub: '7 kúnde oynaǵanı ' + fmt(R.other_active) },
+    ]),
+    grid(true, card('dtable', 'Rayonlar boyınsha', 'Gruppa aǵzaları sanı Telegramnan yarım saatta bir alınadı', el => {
+      el.append(tbl(['Rayon', 'Oyınshı', '7 kúnde oynaǵan', 'Rayon stolındaǵı oyınlar', 'Gruppa aǵzası', 'Keshegiden ózgeris', '7 kúnde ózgeris', 'Gruppaǵa kirmey tur'],
+        R.rows.slice().sort((a, b) => b.users - a.users || a.d - b.d).map(r => {
+          const u = h('span'), m = h('i', 'mini'); m.style.width = Math.round(72 * r.users / rmax) + 'px'; u.append(m, document.createTextNode(fmt(r.users)));
+          return [r.name, u, fmt(r.active), fmt(r.games), r.group ? fmt(r.members) : 'gruppa joq', sign(r.d1), sign(r.d7), fmt(r.wait)];
+        }), [2, 3, 4, 5, 6, 7]));
+    }))));
+
+  // --- rayon va guruh sharti
+  const G = d.gate, gd = G.district, gg = G.group, gs = G.start || { stop: 0, ok: 0, stop_today: 0, ok_today: 0 }, pm = G.pm || { all: 0, yes: 0, no: 0 };
+  const gnote = G.since ? 'Esap ' + dshort(new Date(G.since * 1000).toLocaleDateString('sv-SE')) + ', saat ' + hm(G.since) + '-den baslap júrgiziledi — hár adam bir ret sanaladı' : 'Ele hesh kim toqtatılmadı';
+  out.push(section('rule', 'Rayon hám gruppa qaǵıydası', gnote,
+    tiles([
+      { label: 'Búgin toqtatılǵan', value: fmt(gd.stop_today + gg.stop_today + gs.stop_today), sub: 'rayon ' + fmt(gd.stop_today) + ' · gruppa ' + fmt(gg.stop_today) + ' · botqa ruqsat ' + fmt(gs.stop_today) },
+      { label: 'Búgin shártti orınlaǵan', value: fmt(gd.ok_today + gg.ok_today + gs.ok_today), sub: 'rayon ' + fmt(gd.ok_today) + ' · gruppa ' + fmt(gg.ok_today) + ' · botqa ruqsat ' + fmt(gs.ok_today) },
+      { label: 'Bot jaza alatuǵın adamlar', value: fmt(pm.yes), sub: fmt(pm.all) + ' adamnan · jaza almaydı ' + fmt(pm.no) + ' · ele tekserilmegen ' + fmt(pm.all - pm.yes - pm.no) },
+      { label: '«Botqa ruqsat beriń»', value: fmt(gs.ok) + ' / ' + fmt(gs.stop), sub: 'ruqsat bergen / toqtatılǵan (jámi)' },
+      { label: 'Telegram juwap bermedi', value: fmt((lv.counters || {}).gate_err || 0), sub: 'server iske túskennen berli; oyınshı ótkizilgen' },
+    ]),
+    grid(false,
+      card('gdist', '«Rayonıńızdı saylań»', 'Rayonı joq bolǵanı ushın toqtatılǵanlar', el => hbars(el, [
+        { label: 'Toqtatılǵan', v: gd.stop }, { label: 'Rayon saylaǵan', v: gd.ok, small: pct(gd.ok, gd.stop) + '%' }, { label: 'Ele saylamaǵan', v: gd.stop - gd.ok, small: pct(gd.stop - gd.ok, gd.stop) + '%' }], { max: Math.max(1, gd.stop), unit: 'adam' }),
+        () => [['Basqısh', 'Adam'], [['Toqtatılǵan', fmt(gd.stop)], ['Rayon saylaǵan', fmt(gd.ok)], ['Ele saylamaǵan', fmt(gd.stop - gd.ok)]], [1]]),
+      card('ggrp', '«Rayon gruppasına qosılıń»', 'Gruppada bolmaǵanı ushın toqtatılǵanlar', el => { const rest = gg.stop - gg.ok - gg.other; hbars(el, [
+        { label: 'Toqtatılǵan', v: gg.stop }, { label: 'Gruppaǵa qosılǵan', v: gg.ok, small: pct(gg.ok, gg.stop) + '%' },
+        { label: '«Basqa aymaq»qa ótken', v: gg.other, small: pct(gg.other, gg.stop) + '%' }, { label: 'Ele qosılmaǵan', v: rest, small: pct(rest, gg.stop) + '%' }], { max: Math.max(1, gg.stop), unit: 'adam' }); },
+        () => [['Basqısh', 'Adam'], [['Toqtatılǵan', fmt(gg.stop)], ['Gruppaǵa qosılǵan', fmt(gg.ok)], ['«Basqa aymaq»qa ótken', fmt(gg.other)], ['Ele qosılmaǵan', fmt(gg.stop - gg.ok - gg.other)]], [1]])
+    )));
+
+  // --- balans
+  const B = d.balance, keys = B.sides.map((s, i) => ({ key: s.key, name: s.name, c: C['s' + (i + 1)], ink: i === 3 ? 'var(--on4)' : null }));
+  const rolesMax = Math.max(1, ...B.roles.map(r => pct(r.won, r.n)));
+  out.push(section('balance', 'Oyın balansı', per,
+    tiles([
+      { label: 'Oyınlar', value: fmt(B.total.n) },
+      { label: 'Tınısh xalıq uttı', value: pct(B.total.civ, B.total.n) + '%', sub: fmt(B.total.civ) + ' oyın' },
+      { label: 'Mafiya uttı', value: pct(B.total.mafia, B.total.n) + '%', sub: fmt(B.total.mafia) + ' oyın' },
+      { label: 'Ortasha oyın uzınlıǵı', value: String(B.days).replace('.', ',') + ' kún', small: true, sub: 'oyın ishindegi kún-túnler' },
+      { label: 'Stolda ortasha adam', value: String(B.humans).replace('.', ','), sub: B.seats ? 'orınlar ' + String(B.seats).replace('.', ',') + ' · bot úlesi ' + B.bots + '%' : null },
+    ]),
+    grid(false,
+      card('sizes', 'Kim utadı — stol ólshemi boyınsha', 'Stoldaǵı orınlar sanı (botlar menen birge) · ólshemi jazılǵan ' + fmt(B.sizes.reduce((a, r) => a + r.n, 0)) + ' oyın', el => stackRows(el, { keys, rows: B.sizes, head: ['Orın', 'Oyın'] }),
+        () => [['Orın', 'Oyın'].concat(keys.map(k => k.name)), B.sizes.map(r => [r.label, fmt(r.n)].concat(keys.map(k => fmt(r[k.key]) + ' (' + pct(r[k.key], r.n) + '%)'))), [1, 2, 3, 4, 5]]),
+      card('roles', 'Rollerdiń utıw úlesi', 'Baǵana — usı rol menen utılǵan oyınlar úlesi', el => hbars(el, B.roles.map(r => ({ label: r.name, v: pct(r.won, r.n), text: pct(r.won, r.n) + '%', small: fmt(r.n) + ' ret', tip: [['utıw úlesi', pct(r.won, r.n) + '%'], ['utqan', fmt(r.won)], ['oynalǵan', fmt(r.n)]] })), { max: Math.max(100, rolesMax) }),
+        () => [['Rol', 'Oynalǵan', 'Utqan', 'Utıw úlesi'], B.roles.map(r => [r.name, fmt(r.n), fmt(r.won), pct(r.won, r.n) + '%']), [1, 2, 3]])
+    )));
+
+  // --- ekonomika
+  const E = d.economy;
+  out.push(section('economy', 'Ekonomika', 'Dáwirlik sanlar — ' + per,
+    tiles([
+      { label: 'Oyınshılardaǵı teńge', value: compact(E.coins) },
+      { label: 'Oyınshılardaǵı almaz', value: compact(E.gems) },
+      { label: 'Stars tólemleri', value: fmt(E.pay[0]), sub: fmt(E.pay[1]) + ' ⭐ · jámi ' + fmt(E.pay_all[0]) + ' tólem, ' + fmt(E.pay_all[1]) + ' ⭐' },
+      { label: 'Prime aktiv', value: fmt(P.prime), sub: '7 kúnde pitedi: ' + fmt(P.prime_soon) },
+      { label: 'Satıp alınǵan kiyimler', value: fmt(E.cos_n), sub: per },
+      { label: 'Ashılmaǵan sandıqlar', value: fmt(E.chests) },
+    ]),
+    grid(false,
+      card('cos', 'Eń kóp alınǵan kiyimler', per, el => hbars(el, E.cos.map(x => ({ label: x.item, v: x.n })), { unit: 'ret alınǵan' }), () => [['Buyım', 'Sanı'], E.cos.map(x => [x.item, fmt(x.n)]), [1]]),
+      card('quests', 'Búgingi tapsırmalar', 'Baǵana — orınlap, sıylıǵın alǵanlar', el => hbars(el, E.quests.map(x => ({ label: x.q, v: x.done, text: fmt(x.done), small: '/ ' + fmt(x.n), tip: [['orınlaǵan', fmt(x.done)], ['baslaǵan', fmt(x.n)]] })), { max: Math.max(1, ...E.quests.map(x => x.n)) }),
+        () => [['Tapsırma', 'Baslaǵan', 'Orınlaǵan'], E.quests.map(x => [x.q, fmt(x.n), fmt(x.done)]), [1, 2]]),
+      card('grants', 'Qoldan berilgen sıylıqlar', per, el => { if (!E.grants.length) return empty(el); el.append(tbl(['Túri', 'Tólengen be', 'Neshe ret', 'Jámi muǵdarı'], E.grants.map(x => [x.kind, x.paid ? 'awa' : 'yaq', fmt(x.n), fmt(x.amount)]), [2, 3])); }),
+      card('items', 'Oyınshılardaǵı buyımlar', 'Házir qolda bar', el => hbars(el, E.items.map(x => ({ label: x.item, v: x.n })), { unit: 'dana' }), () => [['Buyım', 'Sanı'], E.items.map(x => [x.item, fmt(x.n)]), [1]])
+    )));
+
+  // --- aloqa va tartib
+  const S = d.social;
+  out.push(section('social', 'Baylanıs hám tártip', null,
+    tiles([
+      { label: 'Dos jupları', value: fmt(S.friends), sub: 'kútip turǵan sorawlar ' + fmt(S.requests) },
+      { label: 'Shaqırıw menen kelgenler', value: fmt(S.ref), sub: 'sıylıq berilgeni ' + fmt(S.ref_done) },
+      { label: 'Ashıq shaǵımlar', value: fmt(S.reports), sub: 'jámi shaǵım ' + fmt(S.reports_all) },
+      { label: 'Shetletilgenler', value: fmt(S.bans) },
+      { label: 'AFK ushın shıǵarılǵan', value: fmt((lv.counters || {}).afk || 0), sub: 'server iske túskennen berli' },
+    ])));
+
+  // --- so'rovnoma
+  if (d.survey) {
+    const cards = d.survey.qs.map((q, i) => { const tot = q.rows.reduce((a, r) => a + r.n, 0);
+      return card('sv' + i, q.q, fmt(tot) + ' juwap', el => hbars(el, q.rows.map(r => ({ label: r.label, v: r.n, small: pct(r.n, tot) + '%', tip: [['juwap', fmt(r.n)], ['úlesi', pct(r.n, tot) + '%']] }))),
+        () => [['Juwap', 'Sanı', 'Úlesi'], q.rows.map(r => [r.label, fmt(r.n), pct(r.n, tot) + '%']), [1, 2]]); });
+    out.push(section('survey', 'Sorawnama', fmt(d.survey.n) + ' adam juwap berdi', grid.apply(null, [false].concat(cards))));
+  }
+
+  // --- texnik
+  const T = d.tech, fl = lv.flags || {}, cn = lv.counters || {};
+  out.push(section('tech', 'Texnikalıq', 'Eskertiwler hám esaplaǵıshlar — server iske túskennen berli (' + dur(d.now - lv.since) + ')',
+    tiles([
+      { label: 'Klient eskertiwleri', value: fmt(T.diag_n), sub: 'telefon yamasa kompyuterden kelgen' },
+      { label: 'Server yadı', value: fmt(T.rss) + ' MB', small: true },
+      { label: 'Baza ólshemi', value: fmt(T.db_kb) + ' KB', small: true },
+      { label: 'Telegram bot', value: lv.bot ? 'islep tur' : 'óshik', small: true },
+    ]),
+    grid(false,
+      card('dkind', 'Eskertiw túrleri', null, el => hbars(el, T.diag.map(x => ({ label: x.label, v: x.n })), { unit: 'ret' }), () => [['Túri', 'Sanı'], T.diag.map(x => [x.label, fmt(x.n)]), [1]]),
+      card('dplat', 'Eskertiwler — platforma boyınsha', null, el => hbars(el, T.plat.map(x => ({ label: x.label, v: x.n })), { unit: 'ret' }), () => [['Platforma', 'Sanı'], T.plat.map(x => [x.label, fmt(x.n)]), [1]]),
+      card('dlast', 'Sońǵı eskertiwler', 'Kimnen kelgeni kórsetilmeydi', el => { if (!T.last.length) return empty(el, 'Eskertiw joq');
+        const b = h('div', 'log'); for (const r of T.last) { const x = h('div'); x.append(h('b', '', hms(r[0]) + ' [' + r[1] + '] '), document.createTextNode(r[2])); b.append(x); } el.append(b); }),
+      card('flags', 'Sazlawlar', null, el => el.append(tbl(['Gilt', 'Mánisi'], Object.keys(fl).map(k => [k, String(fl[k])]), [1]))),
+      card('counters', 'Server esaplaǵıshları', null, el => { const ks = Object.keys(cn); if (!ks.length) return empty(el); el.append(tbl(['Esaplaǵısh', 'Sanı'], ks.map(k => [k, fmt(cn[k])]), [1])); })
+    )));
+  return out;
+}
+
+// ---------------------------------------------------------------- chizish, yuklash, kirish
+function render() {
+  if (!D) return;
+  const y = scrollY; DRAW = []; PAINT = {}; SIG = {}; tipHide();
+  const ae = document.activeElement, typing = ae && ae.id === 'srcin' ? [ae.selectionStart, ae.selectionEnd] : null;   // belgi yozilayotgan bo'lsa — kursor joyida qolsin
+  const secs = build(D);
+  $('main').replaceChildren.apply($('main'), secs);
+  for (const f of DRAW) { try { f(); } catch (e) { console.error(e); } }
+  if (typing && $('srcin')) { $('srcin').focus({ preventScroll: true }); try { $('srcin').setSelectionRange(typing[0], typing[1]); } catch (e) {} }
+  if (!$('toc').childElementCount) for (const s of secs) { const a = h('a', '', s.querySelector('h2').textContent); a.href = '#' + s.id; $('toc').append(a); }
+  scrollTo(0, y);
+}
+function showGate(msg) { $('app').hidden = true; $('gate').hidden = false; if (msg) $('gmsg').textContent = msg; clearInterval(timer); }
+async function load(dim) {
+  const key = store(); if (!key) return showGate();
+  if (busy) return; busy = true;
+  if (dim) $('main').classList.add('dim');
+  try {
+    const r = await fetch(BASE + 'stats/data?days=' + DAYS, { headers: { 'X-Key': key }, cache: 'no-store' });
+    if (r.status === 401) { store(null); return showGate('Kiriw waqtı pitken yamasa jabılǵan.'); }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    D = deFancy(await r.json()); fullAt = Date.now();
+    $('gate').hidden = true; $('app').hidden = false;
+    render();
+    alive(D.now);
+  } catch (e) {
+    dead();
+    if (!D) { $('gate').hidden = true; $('app').hidden = false; }
+  } finally { busy = false; $('main').classList.remove('dim'); }
+}
+function alive(now) { $('upd').textContent = 'janlı · ' + hms(now); $('dot').classList.remove('off'); }
+function dead() { $('upd').textContent = 'server juwap bermedi — qayta urınıp atır'; $('dot').classList.add('off'); }
+async function tick() {                                           // har 2 soniyada: jonli qism; bazada o'zgarish bo'lsa — to'liq raqamlar
+  const key = store();
+  if (!key || !D || busy || lbusy || document.hidden) return;
+  lbusy = true;
+  try {
+    const r = await fetch(BASE + 'stats/live', { headers: { 'X-Key': key }, cache: 'no-store' });
+    if (r.status === 401) { store(null); return showGate('Kiriw waqtı pitken yamasa jabılǵan.'); }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = deFancy(await r.json());
+    if (busy) return;                                             // shu orada to'liq yuklash boshlandi — u yangiroq
+    D.live = j.live; D.today = j.today; D.now = j.now;
+    patch(); alive(j.now);
+    if (j.sig !== D.sig || Date.now() - fullAt > FULL_MS) load();
+  } catch (e) { dead(); } finally { lbusy = false; }
+}
+function setDays(n) { DAYS = n; for (const b of $('seg').children) b.setAttribute('aria-pressed', String(+b.dataset.d === n)); try { localStorage.setItem(KEY + '_days', n); } catch (e) {} }
+$('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setDays(+b.dataset.d); load(true); });
+$('out').addEventListener('click', async () => {
+  const key = store(); store(null);
+  try { await fetch(BASE + 'stats/out', { method: 'POST', headers: { 'X-Key': key || '' } }); } catch (e) {}
+  showGate('Siz shıqtıńız. Barlıq kiriwler jabıldı.');
+});
+let rz = 0, lastW = innerWidth;
+addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rz); rz = setTimeout(render, 180); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && store()) load(); });
+addEventListener('scroll', tipHide, { passive: true });
+
+(async function boot() {
+  let saved = 30; try { saved = +localStorage.getItem(KEY + '_days') || 30; } catch (e) {}
+  setDays([7, 30, 90].includes(saved) ? saved : 30);
+  const m = /[#&]k=([0-9a-f.]+)/.exec(location.hash);
+  if (m) {                                                       // botdan kelgan bir martalik havola → 30 kunlik kalit
+    history.replaceState(null, '', BASE + 'stats');
+    try {
+      const r = await fetch(BASE + 'stats/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: m[1] }) });
+      const j = await r.json();
+      if (j.ok) store(j.key); else if (!store()) return showGate('Silteme eskirgen yamasa aldın qollanılǵan. Botqa jáne /esabat dep jazıń.');
+    } catch (e) { if (!store()) return showGate('Server juwap bermedi. Biraz keyin qayta urınıp kóriń.'); }
+  } else if (/\/stats\/in\/?$/.test(location.pathname)) history.replaceState(null, '', BASE + 'stats');
+  await load();
+  timer = setInterval(tick, LIVE_MS);
+})();
+</script>
+</body>
+</html>

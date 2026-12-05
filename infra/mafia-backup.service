@@ -1,0 +1,8 @@
+[Unit]
+Description=Mafia bazasining kunlik zaxira nusxasi
+
+[Service]
+Type=oneshot
+User=mafia
+Group=mafia
+ExecStart=/opt/mafia-bot/.venv/bin/python /opt/mafia-bot/backup_db.py

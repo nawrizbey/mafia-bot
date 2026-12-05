@@ -1,0 +1,25 @@
+[Unit]
+Description=Mafia jonli ovoz xizmati (KazEmoTTS): boshlovchi va botlar gapini ovozga aylantiradi
+After=network.target
+
+[Service]
+# Faqat 127.0.0.1:8767 da tinglaydi; Mafia boti (speech.py) shu yerga murojaat qiladi. To'xtab qolsa o'yin buzilmaydi —
+# boshlovchi oldindan yozilgan umumiy jumlalarni aytadi.
+User=mafia
+Group=mafia
+WorkingDirectory=/opt/mafia-tts
+Environment=KAZEMO_ROOT=/opt/mafia-tts THREADS=3 TTS_PORT=8767
+ExecStart=/opt/mafia-tts/.venv/bin/python -I /opt/mafia-tts/tts_server.py
+Restart=on-failure
+RestartSec=10
+# o'yindagi jonli ovoz uzatishga xalaqit bermasin: past ustuvorlik, ko'pi bilan 3,5 yadro va 1,5 GB
+Nice=10
+CPUQuota=350%
+MemoryMax=1500M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

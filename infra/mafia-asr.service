@@ -1,0 +1,26 @@
+[Unit]
+Description=Mafia ovoz tekshiruvi (ASR: facebook/mms-1b-all, qoraqalpoq adapteri) — shikoyat tushganda nutqni matnga aylantiradi
+After=network.target
+
+[Service]
+# Faqat 127.0.0.1:8768 da tinglaydi; Mafia boti (voicecheck.py) shikoyat tushganda shu yerga murojaat qiladi. To'xtab qolsa o'yin
+# buzilmaydi — bot egasiga «tekshirilmadi» deb boradi. Model birinchi so'rovda yuklanadi va 20 daqiqa ishlatilmasa xotiradan chiqadi.
+User=mafia
+Group=mafia
+WorkingDirectory=/opt/mafia-asr
+Environment=HF_HOME=/opt/mafia-asr/hf HF_HUB_OFFLINE=1 THREADS=3 ASR_PORT=8768 ASR_INT8=1 ASR_IDLE=1200
+ExecStart=/opt/mafia-asr/.venv/bin/python -I /opt/mafia-asr/asr_server.py
+Restart=on-failure
+RestartSec=10
+# o'yinga xalaqit bermasin: past ustuvorlik, ko'pi bilan 3 yadro; int8 model ~1,5 GB (+ fayl keshi)
+Nice=15
+CPUQuota=300%
+MemoryHigh=2500M
+MemoryMax=3500M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

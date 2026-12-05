@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="kaa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Mafiya</title>
+<link rel="icon" href="data:,">
+<script src="https://telegram.org/js/telegram-web-app.js" crossorigin="anonymous"></script>
+<script>window.Telegram || document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');</script>
+<link rel="stylesheet" href="style.css?v={{V}}">
+</head>
+<body>
+<div id="app" data-phase="home">
+  <div id="sky"><div id="stars"></div><div id="sun"></div><div id="moon"></div><div id="ground"></div><svg id="city" viewBox="0 0 400 70" preserveAspectRatio="none"></svg></div>
+  <header id="top">
+    <button id="bMenu" aria-label="menu">☰</button>
+    <div id="phase"><b id="phT"></b><small id="phS"></small><div id="cast"></div></div>
+    <button id="bRole" aria-label="role">🎭</button>
+    <div id="castTip" class="hide"></div>
+  </header>
+  <main id="scene">
+    <div id="table"></div>
+    <div id="rig"><svg id="lines"></svg><div id="seats"></div></div>
+    <div id="center">
+      <svg viewBox="0 0 74 74"><circle class="bg" cx="37" cy="37" r="33"/><circle id="ring" cx="37" cy="37" r="33"/></svg>
+      <div><div id="cIcon"></div><div id="cTime"></div></div>
+    </div>
+  </main>
+  <div id="prompt"></div>
+  <section id="chat">
+    <div id="log"></div>
+    <form id="say">
+      <button type="button" id="bEmo" aria-label="emoji">😀</button>
+      <input id="inp" maxlength="300" autocomplete="off" enterkeyhint="send">
+      <span id="rec"></span>
+      <button id="bSend" type="submit" aria-label="send">➤</button>
+      <button type="button" id="bMic" aria-label="mic">🎙</button>
+      <i id="recLock">🔒<br>⬆</i>
+    </form>
+  </section>
+  <div id="news" class="hide"></div>
+  <div id="home" class="ov boot"><h1>MAFIYA</h1><p class="sub" id="boot">…</p></div>
+  <div id="card" class="ov hide"></div>
+  <div id="sheet" class="ov hide"><div class="box"></div></div>
+  <div id="conn" class="hide"></div>
+  <div id="toast"></div>
+</div>
+<script src="char.js?v={{V}}"></script>
+<script src="adpcm.js?v={{V}}"></script>
+<script src="app.js?v={{V}}"></script>
+</body>
+</html>

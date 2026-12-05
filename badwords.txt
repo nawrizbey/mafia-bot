@@ -1,0 +1,106 @@
+# Ovozdagi (va chatdagi) so'kinish ro'yxati — shikoyat tushganda tekshiriladi (voicecheck.py). Fayl o'zgarsa server o'zi qayta o'qiydi.
+# Bitta qatorda bitta so'z. «*» bilan tugasa — shu bilan boshlanadigan hamma so'zlar (qo'shimchalari bilan); aks holda — faqat aynan shu so'z.
+# Kirill yoki lotin — farqi yo'q (ASR harflari ќ њ ѓ μ, lotin q/ǵ/ń/sh, qo'shaloq harflar bir xil qilinadi). «*»siz 6+ harflida bitta xato
+# kechiriladi; «*» li so'zda xato kechirilmaydi — ASR boshqacha yozsa, o'sha yozuvni ham qo'shing.
+# «?» bilan tugasa — gumonli: ASR oddiy so'zni ham shunday yozishi mumkin; egasiga 🟡 bilan ko'rsatiladi, mikrofonni o'chirishga sabab emas.
+# «!» bilan boshlangan qator — istisno (hech qachon so'kinish hisoblanmaydi). Ro'yxatdan topilgan har bir holatni bot egasi o'zi ko'radi.
+
+# --- orıssha (mat)
+хуй*
+хуе*
+хуё*
+хуя*
+хую
+пизд*
+ебат*
+ебал*
+ебан*
+ебну*
+ебуч*
+ебло*
+еблан*
+ебёт*
+ебет*
+ёбан*
+заеб*
+уеб*
+долбоеб*
+долбаеб*
+далбаеб*
+бля
+бляд*
+блят*
+бләт*
+бләд*
+сука
+суки
+суку
+сукой
+сукин*
+сучк*
+сучар*
+мудак*
+мудил*
+гандон*
+пидор*
+пидар*
+педик*
+шлюх*
+залуп*
+манда
+ублюд*
+мраз*
+чмо
+дроч*
+говн*
+жопа*
+лох
+# --- ózbekshe
+сикай*
+сикам*
+сикиб*
+сикдим*
+сикиш*
+сиктир*
+сикей*
+сикаман*
+жалаб*
+қанжиқ*
+қанжық*
+харомзода*
+харомзада*
+харамзада*
+итвачча*
+падарлаънат*
+падарқусур*
+аминг
+амингга*
+амингни*
+қўтоқ*
+қўтақ*
+қутоқ*
+# --- qaraqalpaqsha / qazaqsha
+жалап*
+жәлеп*
+жәлап*
+жалып*
+жылап?                 # ASR jahl bilan aytilgan «жалап»ni ba'zan «жылап» (yig'lab) deb yozadi (29.11.2026 sinovida) — faqat gumon
+қаншық*
+қаншиқ*
+сигейин*
+сигейн*
+сигем*
+сигип*
+сигерм*
+сиктим*
+сикти
+қотақ*
+қутақ*
+котак*
+кутак*
+амың
+амыңа*
+амыңд*
+боқ
+# --- istisnolar (so'kinish emas)
+!сукат*

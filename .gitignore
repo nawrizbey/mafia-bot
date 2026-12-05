@@ -1,0 +1,6 @@
+__pycache__/
+*.db
+*.db-*
+.env
+direktor/data/
+direktor/hisobot/

@@ -1,0 +1,9 @@
+[Unit]
+Description=Mafia bazasi: har kuni 04:20 da zaxira
+
+[Timer]
+OnCalendar=*-*-* 04:20:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

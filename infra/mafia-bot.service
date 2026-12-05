@@ -1,0 +1,23 @@
+[Unit]
+Description=Mafia Telegram bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# root emas, alohida cheklangan foydalanuvchi nomidan ishlaydi
+User=mafia
+Group=mafia
+WorkingDirectory=/opt/mafia-bot
+EnvironmentFile=/opt/mafia-bot/.env
+ExecStart=/opt/mafia-bot/.venv/bin/python server.py
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+LimitNOFILE=65536
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
